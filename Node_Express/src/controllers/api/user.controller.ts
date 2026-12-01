@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 
 import { User } from '../../models/User.js'; 
 import { AppDataSource } from '../../data-source.js';
+import { requireAdmin, requireSelectedUser } from '../../middleware/auth.middleware.js';
 
 const userRepository = AppDataSource.getRepository(User)
 
@@ -21,6 +22,16 @@ async function getUser(req:Request, res:Response)
     }
 
     res.json(user)
+}
+
+async function deleteUser(req:Request, res:Response)
+{
+    const userId = req.params.id
+    requireSelectedUser(req, res)
+    requireAdmin(req, res)
+
+    userRepository.delete({where: {id: userId}})
+
 }
 
 export {getAllUsers, getUser}

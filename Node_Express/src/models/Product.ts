@@ -14,7 +14,7 @@ class Product {
     @Column("real")
     price: number;
 
-    @ManyToOne(() => Category, (category) => category.products) category?: Category;
+    @ManyToOne(() => Category, (category) => category.products) category: Category;
 
     constructor(name: string, desc: string, price: number, category: Category) {
     this.name = name;

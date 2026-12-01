@@ -4,6 +4,8 @@ import {Product} from "../../models/Product.js"
 import { AppDataSource } from "../../data-source.js";
 import { Like } from 'typeorm';
 import { Category } from '../../models/Category.js';
+import { validateCreateProduct, type CreateProductDto, type ProductResponseDto } from '../../dtos/product.dto.js';
+
 
 const productRepository = AppDataSource.getRepository(Product)
 const categoryRepository = AppDataSource.getRepository(Category)
@@ -18,7 +20,14 @@ async function getAllProduct(req: Request, res: Response) {
         filters.name = Like(`%${req.query.name}%`)
     }
     const allProducts = await productRepository.find({where: filters, relations: {category: true}});
-    res.json(allProducts)
+    const response: ProductResponseDto[] = allProducts.map(product => ({
+        id: product.id,
+        name: product.name,
+        description: product.description,
+        price: product.price,
+        category: product.category
+    }))
+    res.json(response)
 }
 
 async function getProduct(req: Request, res: Response) {
@@ -30,7 +39,16 @@ async function getProduct(req: Request, res: Response) {
         return
     }
     console.log(product)
-    res.json(product)
+
+    const response: ProductResponseDto = {
+        id: product.id,
+        name: product.name,
+        description: product.description,
+        price: product.price,
+        category: product.category
+        
+    }
+    res.json(response)
 }
 async function addProduct(req: Request, res: Response) {
   const product = req.body
@@ -57,7 +75,34 @@ async function addProduct(req: Request, res: Response) {
  // Save it to the database, returns new product including the generated id
  const savedProduct = await productRepository.save(newProduct)
  console.log(`New product saved with id ${savedProduct.id}`)
- res.status(201).json(savedProduct)
+//  res.status(201).json(savedProduct)
+ const response: ProductResponseDto = {
+    id: savedProduct.id,
+    name: savedProduct.name,
+    description: savedProduct.description,
+    price: savedProduct.price,
+    category: savedProduct.category
+ }
+
+ res.status(201).json(response)
 }
-  
-export {getAllProduct, getProduct, addProduct}
+
+function createProduct(req: Request, res: Response)
+{
+    const product = req.body
+    const dto: CreateProductDto = {
+        name: product.name,
+        description: product.description,
+        price: product.number,
+        categoryId: product.category.id
+    }
+
+    const validation = (validateCreateProduct(dto))
+    if (!validation.isValid)
+    {
+        return res.status(400).json({ errors: validation.errors });
+    }
+
+    addProduct(req, res)
+}
+export {getAllProduct, getProduct, createProduct}
