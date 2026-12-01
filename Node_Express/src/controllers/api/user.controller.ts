@@ -26,11 +26,11 @@ async function getUser(req:Request, res:Response)
 
 async function deleteUser(req:Request, res:Response)
 {
-    const userId = req.params.id
-    requireSelectedUser(req, res)
-    requireAdmin(req, res)
+    const userId = Number(req.params.id)
 
-    userRepository.delete({where: {id: userId}})
+    await userRepository.delete({id: userId})
+    res.status(204)
+    //Route: DELETE /api/users/:id
 
 }
 
