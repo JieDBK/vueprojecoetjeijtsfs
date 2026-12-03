@@ -4,7 +4,7 @@ import {Product} from "../../models/Product.js"
 import { AppDataSource } from "../../data-source.js";
 import { Like } from 'typeorm';
 import { Category } from '../../models/Category.js';
-import { validateCreateProduct, type CreateProductDto, type ProductResponseDto } from '../../dtos/product.dto.js';
+import { validateCreateProduct, type CreateProductDto, type ProductResponseDto, type UpdateProductDto } from '../../dtos/product.dto.js';
 
 
 const productRepository = AppDataSource.getRepository(Product)
@@ -97,7 +97,7 @@ function createProduct(req: Request, res: Response)
         categoryId: product.category.id
     }
 
-    const validation = (validateCreateProduct(dto))
+    const validation = validateCreateProduct(dto)
     if (!validation.isValid)
     {
         return res.status(400).json({ errors: validation.errors });
@@ -105,4 +105,66 @@ function createProduct(req: Request, res: Response)
 
     addProduct(req, res)
 }
-export {getAllProduct, getProduct, createProduct}
+
+async function updateProduct(req: Request, res: Response)
+{
+    const reqProduct = req.body
+    const dto: UpdateProductDto = {
+        name: reqProduct.name,
+        description: reqProduct.description,
+        price: reqProduct.number,
+        categoryId: reqProduct.category.id
+    }
+    const validation = validateCreateProduct(dto)
+    if (!validation.isValid)
+    {
+        return res.status(400).json({ errors: validation.errors });
+    }
+    
+    const product = await productRepository.findOne({
+        where: { id: reqProduct.params.id },
+    });
+
+    if (!product)
+    {
+        return res.status(404).json("Product not found")
+    }
+
+    if (dto.name !== undefined)
+    {
+        product.name = dto.name
+    }
+
+    if (dto.description !== undefined)
+    {
+        product.description = dto.description
+    }
+
+    if (dto.price !== undefined)
+    {
+        product.price = dto.price
+    }
+
+    if (dto.categoryId !== undefined)
+    {
+        const category = await categoryRepository.findOneBy({ id: dto.categoryId })
+        if (!category)
+        {
+            return res.status(404).json("Category not found")
+        }
+        product.category = category
+    }
+
+    const savedProduct = await productRepository.save(product)
+    const responseDto : ProductResponseDto = {
+        id: savedProduct.id,
+        name: savedProduct.name,
+        description: savedProduct.description,
+        price: savedProduct.price,
+        category: savedProduct.category
+    }
+
+    return responseDto
+
+}
+export {getAllProduct, getProduct, createProduct, updateProduct}
