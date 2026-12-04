@@ -45,7 +45,7 @@ async function loginUser(req: Request, res: Response) {
     role: user.role
 
   }
-  res.json({ token, response });
+  res.json({ token, user: response });
 }
 
 async function createNewUser(req: Request, res: Response) {

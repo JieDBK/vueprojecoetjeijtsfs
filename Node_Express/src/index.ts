@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 
 import { seedCategories } from "./utils/category-seed.js";
 import { seedProducts } from "./utils/seed-products.js";
+import { seedUsers } from './utils/seed-users.js';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -43,6 +44,7 @@ AppDataSource.initialize()
 
     await seedCategories();
     await seedProducts();
+    await seedUsers();
 
     app.use((req: Request, res: Response, next: NextFunction) => {
       console.log(`Request: ${req.method} ${req.url}`);

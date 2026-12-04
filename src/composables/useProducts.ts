@@ -1,11 +1,11 @@
 import { ref, computed, watch } from 'vue'
 import type { Product } from '@/types/Product'
-import type { FakeStoreProduct } from '../types/FakeStoreProduct'
+import { useAPI } from './useAPI'
 
 const products = ref<Product[]>(JSON.parse(localStorage.getItem('products') || '[]')) //dit zet json tekst formaat products om in object products
 const lastSaved = ref<string | null>(null)
 const expensiveProduct = ref<Product | null>(null)
-const error = ref<string | null>()
+const error = ref<string | null>(null)
 const loading = ref(false)
 
 
@@ -25,6 +25,7 @@ watch(
 )
 
 export function useProducts() {
+  const { request } = useAPI()
   const hasUnsavedChanges = ref(false)
 
   const productCount = computed(() => {
@@ -45,15 +46,19 @@ export function useProducts() {
 
   watch(products, () => {hasUnsavedChanges.value = true}, {deep: true}) //als products verandert dan gaat unsavedchanges op true
 
-  function addProduct(name: string, price: number, description: string, stock: number, category: string, image?: string) {
+  function addProduct(
+    name: string,
+    price: number,
+    description: string,
+    _stock: number,
+    _category: string,
+    _image?: string,
+  ) {
   const newProduct: Product = {
         id: Date.now(), // Simple temporary ID - in real apps, the backend generates this
         name,
         price,
         description,
-        stock, 
-        category,
-        ...(image ? { image } : {})
     }
 
     products.value.push(newProduct)
@@ -66,13 +71,7 @@ export function useProducts() {
         product.name = editingProduct.name
         product.price = editingProduct.price
         product.description = editingProduct.description
-        product.stock = editingProduct.stock
         product.category = editingProduct.category
-        if (editingProduct.image) {
-          product.image = editingProduct.image
-        } else {
-          delete product.image
-        }
     }
     }
 
@@ -93,22 +92,7 @@ export function useProducts() {
       error.value = null
       try
       {
-      const response = await fetch('https://fakestoreapi.com/products')
-      console.log('fetch products')
-      if (!response.ok)
-      {
-        throw new Error('Request failed with status ${response.status}')
-      }
-      const data: FakeStoreProduct[] = await response.json()
-      products.value = data.map(item => ({
-        id: item.id,
-        name: item.title,
-        price: item.price,
-        image: item.image,
-        description: item.description,
-        category: item.category,
-        stock: 0
-        }))
+        products.value = await request<Product[]>('/api/products')
       }
       catch(err)
       {

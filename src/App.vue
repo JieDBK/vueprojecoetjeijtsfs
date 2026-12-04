@@ -7,7 +7,19 @@ import ProductManagementPage from './pages/ProductManagementPage.vue'
   <ProductManagementPage />
 </template> -->
 
-<script lang="ts">
+<script setup lang="ts">
+import { watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuth } from './composables/useAuth';
+
+const router = useRouter()
+const { isLoggedIn, logout } = useAuth()
+
+watch(isLoggedIn, (loggedIn) => {
+  if (!loggedIn) {
+    router.push('/login')
+  }
+})
 </script>
 
 <template>
@@ -16,6 +28,9 @@ import ProductManagementPage from './pages/ProductManagementPage.vue'
       <RouterLink to="/">Home</RouterLink>
       <RouterLink to="/products">Products</RouterLink>
       <RouterLink to="/about">About</RouterLink>
+      <RouterLink v-if="!isLoggedIn" to="/login">Login</RouterLink>
+      <a v-else href="#" @click.prevent="logout">Logout</a>
+
     </nav>
   </header>
   <main>
