@@ -50,51 +50,38 @@ async function getProduct(req: Request, res: Response) {
     }
     res.json(response)
 }
-async function addProduct(req: Request, res: Response) {
-  const product = req.body
-  if (product.name == "" || product.description == "" || product.price == "" || isNaN(product.price)) {
-    res.status(400).send("Product form invalid!");
-    return;
-  }
+async function addProduct(dto: CreateProductDto, res: Response) {
+ const category = await categoryRepository.findOneBy({ id: dto.categoryId });
+ if (!category) {
+   return res.status(404).json({ message: "Category not found" });
+ }
 
- // Create a partial Product object, ready for my ORM
  const newProduct = productRepository.create({
- name: req.body.name,
- description: req.body.description,
- price: Number(req.body.price)
- })
+   name: dto.name,
+   description: dto.description,
+   price: dto.price,
+   category
+ });
 
- const bookCategory = await categoryRepository.findOneBy({
-  name: "Books"
- })
-
- if(bookCategory) {
-   newProduct.category = bookCategory
- }
-
- // Save it to the database, returns new product including the generated id
- const savedProduct = await productRepository.save(newProduct)
- console.log(`New product saved with id ${savedProduct.id}`)
-//  res.status(201).json(savedProduct)
+ const savedProduct = await productRepository.save(newProduct);
  const response: ProductResponseDto = {
-    id: savedProduct.id,
-    name: savedProduct.name,
-    description: savedProduct.description,
-    price: savedProduct.price,
-    category: savedProduct.category
- }
+   id: savedProduct.id,
+   name: savedProduct.name,
+   description: savedProduct.description,
+   price: savedProduct.price,
+   category: savedProduct.category
+ };
 
- res.status(201).json(response)
+ return res.status(201).json(response);
 }
 
-function createProduct(req: Request, res: Response)
-{
+async function createProduct(req: Request, res: Response) {
     const product = req.body
     const dto: CreateProductDto = {
         name: product.name,
         description: product.description,
-        price: product.number,
-        categoryId: product.category.id
+        price: Number(product.price),
+        categoryId: Number(product.categoryId)
     }
 
     const validation = validateCreateProduct(dto)
@@ -103,7 +90,7 @@ function createProduct(req: Request, res: Response)
         return res.status(400).json({ errors: validation.errors });
     }
 
-    addProduct(req, res)
+    return addProduct(dto, res)
 }
 
 async function updateProduct(req: Request, res: Response)
@@ -167,4 +154,19 @@ async function updateProduct(req: Request, res: Response)
     return responseDto
 
 }
-export {getAllProduct, getProduct, createProduct, updateProduct}
+
+async function deleteProduct(req: Request, res: Response) {
+    const productId = Number(req.params.id);
+    if (!Number.isInteger(productId) || productId <= 0) {
+        return res.status(400).json({ message: "Invalid product id" });
+    }
+
+    const result = await productRepository.delete(productId);
+    if (result.affected === 0) {
+        return res.status(404).json({ message: "Product not found" });
+    }
+
+    return res.status(204).send();
+}
+
+export {getAllProduct, getProduct, createProduct, updateProduct, deleteProduct}

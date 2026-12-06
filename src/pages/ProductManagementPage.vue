@@ -3,6 +3,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import ProductForm from '../components/ProductForm.vue'
 import ProductList from '../components/ProductList.vue'
 import type { Product } from '../types/Product.ts'
+import { useAuth } from '../composables/useAuth.ts'
+
 onMounted(() => {
   console.log('onMounted is ready!')
   console.log('# products: ', products.value.length)
@@ -27,15 +29,14 @@ const {
   error
 } = useProducts()
 
-function handleAdd(
+const { isAdmin } = useAuth()
+
+async function handleAdd(
   name: string,
   price: number,
-  description: string,
-  stock: number,
-  category: string,
-  image?: string,
+  description: string
 ) {
-  addToProducts(name, price, description, stock, category, image)
+  await addToProducts(name, price, description)
 }
 
 function handleUpdate(product: Product) {
@@ -90,7 +91,7 @@ function cancelEdit() {
       :products="products"
       @edit="startEditing"
       @delete="deleteProduct"/>
-    <ProductForm
+    <ProductForm v-if="isAdmin"
       :editing-product="editingProduct"
       @add="handleAdd"
       @update="handleUpdate"

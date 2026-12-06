@@ -36,10 +36,7 @@ const emit = defineEmits<{
  add: [
     name: string,
     price: number,
-    description: string,
-    stock: number,
-    category: string,
-    image?: string
+    description: string
 ]
 update: [product: Product]
 cancel: []
@@ -59,17 +56,14 @@ function handleSubmit() {
     }
     emit('update', updated)
     } else {
-        if (newProductName.value.trim() === '' || newProductPrice.value <= 0) {
+        if (newProductName.value.trim() === '' || newProductPrice.value <= 0 || newProductDescription.value.trim() === '') {
             formError.value = 'Please fill in all fields'
         return
         }
     emit('add', 
         newProductName.value, 
         newProductPrice.value, 
-        newProductDescription.value, 
-        newProductStock.value, 
-        newProductCategory.value,
-        newProductImage.value.trim() || undefined)
+        newProductDescription.value)
 
         newProductName.value = ''
         newProductPrice.value = 0
@@ -100,7 +94,7 @@ function handleSubmit() {
 
     <label>
       Description
-      <input v-model.number="newProductDescription" type="text" />
+      <input v-model="newProductDescription" type="text" />
     </label>
 
     <label>

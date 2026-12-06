@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Product } from '@/types/Product'
-
+import { useAuth } from '../composables/useAuth.ts'
 interface Props {
     product: Product
 }
@@ -10,6 +10,8 @@ const emit = defineEmits<{
     delete: [id: number]
     edit: [id: number]
 }>()
+
+const { isAdmin } = useAuth()
 </script>
 
 <template>
@@ -25,7 +27,7 @@ const emit = defineEmits<{
         <p v-if="product.stock <= 0" class="out-of-stock">Out of Stock!</p>
         <p v-else-if="product.stock > 0 && product.stock < 5" class="low-stock">Low Stock!</p>
         <button @click="emit('edit', product.id)" class="edit">Edit</button>
-        <button @click="emit('delete', product.id)" class="secondary">Delete</button>
+        <button @click="emit('delete', product.id)" class="secondary" v-if="isAdmin">Delete</button>
     </div>
 </template>
 
