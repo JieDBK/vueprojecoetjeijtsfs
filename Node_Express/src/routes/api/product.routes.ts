@@ -11,6 +11,6 @@ router.get("/:id", getProduct);
 
 router.post("/", authenticateToken, requireAdmin, createProduct);
 
-router.put("/", authenticateToken, requireAdmin, updateProduct)
+router.put("/:id", authenticateToken, requireAdmin, updateProduct)
 router.delete("/:id", requireAdmin, deleteProduct);
 export default router;

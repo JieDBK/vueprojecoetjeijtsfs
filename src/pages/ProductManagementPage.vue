@@ -22,8 +22,6 @@ const {
   addProduct: addToProducts,
   updateProduct: updateInProducts,
   deleteProduct,
-  lastSaved,
-  hasUnsavedChanges,
   initProduct,
   loading,
   error
@@ -39,14 +37,10 @@ async function handleAdd(
   await addToProducts(name, price, description)
 }
 
-function handleUpdate(product: Product) {
-  updateInProducts(product)
-  cancelEdit()
-}
-
-function saveAll() {
-  localStorage.setItem('products', JSON.stringify(products.value))
-  hasUnsavedChanges.value = false
+async function handleUpdate(product: Product) {
+  if (await updateInProducts(product)) {
+    cancelEdit()
+  }
 }
 
 function handleKeyPress(event: KeyboardEvent) {
@@ -77,11 +71,6 @@ function cancelEdit() {
   <div class="stats">
     <div class="stat"><strong>Products:</strong> {{ productCount }}</div>
     <div class="stat"><strong>Total Value:</strong> ${{ totalValue.toFixed(2) }}</div>
-    <div v-if="lastSaved">Last saved: {{ lastSaved }}</div>
-    <div>
-      <p v-if="hasUnsavedChanges" class="warning">You have unsaved changes!</p>
-      <button type="button" @click="saveAll">Save all</button>
-    </div>
   </div>
 
   <div v-if="loading">Loading products...</div>

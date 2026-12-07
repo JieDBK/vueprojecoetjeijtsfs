@@ -4,7 +4,8 @@ import {Product} from "../models/Product.js"
 
 async function seedProducts() {
   const categoryRepository = AppDataSource.getRepository(Category);
-  const count = await categoryRepository.count();
+  const productRepository = AppDataSource.getRepository(Product);
+  const count = await productRepository.count();
   if (count > 0) return;
 
   const bookCategory = await categoryRepository.findOneBy({name: "Books"})
@@ -18,7 +19,7 @@ async function seedProducts() {
     products.forEach((product) => {
       product.category = bookCategory
     })
-    await categoryRepository.save(products);
+    await productRepository.save(products);
     
   }
 }

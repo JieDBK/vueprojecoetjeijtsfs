@@ -10,8 +10,7 @@ const error = ref<string | null>(null)
 const loading = ref(false)
 
 
-watch(products, (latest) => {
-  localStorage.setItem('products', JSON.stringify(latest)) //dit zet object products om in json tekst formaat
+watch(products, (latest) => { //dit zet object products om in json tekst formaat
   lastSaved.value = new Date().toLocaleTimeString()
 }, { deep: true })
 
@@ -98,9 +97,21 @@ export function useProducts() {
   }
 
 
-  function getProduct(id: number): Product | undefined {
-    return products.value.find(p => p.id === id)
+  async function getProduct(id: number) {
+
+    if (loading.value) return
+    loading.value = true
+    error.value = null
+    try {
+      return await request<Product>(`/api/products/${id}`)
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : 'An unknown error occurred'
+      return undefined
+    } finally {
+      loading.value = false
+    }
   }
+
 
 
   async function fetchProducts() {
@@ -123,9 +134,7 @@ export function useProducts() {
   }
 
   async function initProduct() {
-    if (localStorage.getItem('products') === null) {
       await fetchProducts()
-    }
   }
 
 

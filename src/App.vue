@@ -26,7 +26,7 @@ watch(isLoggedIn, (loggedIn) => {
   <header>
     <nav>
       <RouterLink to="/">Home</RouterLink>
-      <RouterLink to="/products">Products</RouterLink>
+      <RouterLink to="/products" v-if="isLoggedIn">Products</RouterLink>
       <RouterLink to="/about">About</RouterLink>
       <RouterLink v-if="!isLoggedIn" to="/login">Login</RouterLink>
       <a v-else href="#" @click.prevent="logout">Logout</a>
